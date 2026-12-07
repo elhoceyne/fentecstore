@@ -1,12 +1,17 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\OrderTrackingController;
 use App\Http\Controllers\StorefrontController;
 use Illuminate\Support\Facades\Route;
+
+// Locale switcher (AR / FR / EN)
+Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 // Direct public e-bike product catalog (no marketing home page)
 Route::get('/', [StorefrontController::class, 'index'])->name('home');
@@ -25,9 +30,9 @@ Route::get('/track-order', [OrderTrackingController::class, 'index'])->name('ord
 Route::post('/track-order', [OrderTrackingController::class, 'lookup'])->name('orders.lookup');
 Route::get('/orders/{order:order_number}', [OrderTrackingController::class, 'show'])->name('orders.show');
 
-// Authenticated store management (orders & products)
+// Authenticated store management (dashboard, orders & products)
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/dashboard', [AdminOrderController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
