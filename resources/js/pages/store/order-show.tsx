@@ -1,11 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, CheckCircle2, MapPin, Package } from 'lucide-react';
 import StoreLayout from '@/layouts/store-layout';
-import {
-    formatOrderDate,
-    formatPrice,
-    statusColorClass,
-} from '@/lib/format';
+import { formatOrderDate, statusColorClass } from '@/lib/format';
+import { useI18n } from '@/lib/i18n';
 import { home } from '@/routes';
 import type { OrderData } from '@/types/store';
 
@@ -14,76 +11,78 @@ interface OrderShowProps {
 }
 
 const PROGRESS_STEPS = [
-    { key: 'pending', label: 'Pending' },
-    { key: 'confirmed', label: 'Confirmed' },
-    { key: 'processing', label: 'Processing' },
-    { key: 'shipped', label: 'Shipped' },
-    { key: 'delivered', label: 'Delivered' },
-];
+    'pending',
+    'confirmed',
+    'processing',
+    'shipped',
+    'delivered',
+] as const;
 
 export default function OrderShow({ order }: OrderShowProps) {
-    const activeIndex = PROGRESS_STEPS.findIndex(
-        (step) => step.key === order.status,
+    const { t, price, statusLabel, paymentLabel } = useI18n();
+    const activeIndex = PROGRESS_STEPS.indexOf(
+        order.status as (typeof PROGRESS_STEPS)[number],
     );
 
     return (
         <StoreLayout activeNav="track">
-            <Head title={`Order ${order.order_number} — FenTec Store`} />
+            <Head
+                title={`${t.track.orderPrefix} ${order.order_number} — FenTec Store`}
+            />
 
-            <div className="border-b border-[#E5DFDC] bg-white">
-                <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6 lg:px-8">
+            <section className="mx-auto max-w-5xl space-y-8 px-6 py-10 sm:px-8 lg:px-10">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <Link
                             href={home()}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8B7A76] hover:text-[#FF7300]"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F4F2] px-3.5 py-1.5 text-xs font-bold text-[#5A3D38] transition-colors hover:bg-[#371712] hover:text-white"
                         >
-                            <ArrowLeft className="h-3.5 w-3.5" />
-                            Return to E-Bike Catalog
+                            <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+                            {t.track.returnCatalog}
                         </Link>
-                        <div className="mt-2 flex items-center gap-3">
-                            <h1 className="text-2xl font-extrabold tracking-tight text-[#371712]">
-                                Order {order.order_number}
+                        <div className="mt-3 flex flex-wrap items-center gap-3">
+                            <h1 className="text-3xl font-extrabold tracking-tight text-[#371712]">
+                                {t.track.orderPrefix} {order.order_number}
                             </h1>
                             <span
-                                className={`border px-2.5 py-0.5 text-xs font-bold uppercase ${statusColorClass(order.status)}`}
+                                className={`rounded-full px-3.5 py-1 text-xs font-bold uppercase ${statusColorClass(order.status)}`}
                             >
-                                {order.status_label}
+                                {statusLabel(order.status, order.status_label)}
                             </span>
                         </div>
-                        <p className="mt-1 text-xs text-[#8B7A76]">
-                            Placed on {formatOrderDate(order.created_at)}
+                        <p className="mt-1.5 text-xs text-[#8B7A76]">
+                            {t.track.placedOn}{' '}
+                            {formatOrderDate(order.created_at)}
                         </p>
                     </div>
-                    <div className="text-right">
+                    <div className="text-end">
                         <div className="text-xs font-bold tracking-wider text-[#8B7A76] uppercase">
-                            Order Total
+                            {t.track.orderTotal}
                         </div>
-                        <div className="text-2xl font-extrabold text-[#371712]">
-                            {formatPrice(order.total)}
+                        <div className="text-3xl font-extrabold text-[#371712]">
+                            {price(order.total)}
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <section className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Flat Status Progress Bar */}
+                {/* Soft Progress Pills */}
                 {order.status !== 'cancelled' && (
-                    <div className="grid grid-cols-5 border border-[#E5DFDC] bg-white divide-x divide-[#E5DFDC]">
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                         {PROGRESS_STEPS.map((step, index) => {
                             const completed =
                                 activeIndex >= 0 && index <= activeIndex;
                             return (
                                 <div
-                                    key={step.key}
-                                    className={`px-3 py-4 text-center ${
+                                    key={step}
+                                    className={`rounded-2xl px-4 py-4 text-center transition-all ${
                                         completed
-                                            ? 'border-b-2 border-b-[#FF7300] bg-[#FFFBF8]'
-                                            : 'bg-white'
+                                            ? 'bg-[#FFF4EB] shadow-[0_8px_22px_-10px_rgba(255,115,0,0.3)]'
+                                            : 'bg-[#F7F5F4]'
                                     }`}
                                 >
                                     <div className="flex items-center justify-center gap-1.5 text-xs font-bold uppercase">
                                         {completed && (
-                                            <CheckCircle2 className="h-3.5 w-3.5 text-[#FF7300]" />
+                                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#FF7300]" />
                                         )}
                                         <span
                                             className={
@@ -92,7 +91,7 @@ export default function OrderShow({ order }: OrderShowProps) {
                                                     : 'text-[#8B7A76]'
                                             }
                                         >
-                                            {step.label}
+                                            {statusLabel(step)}
                                         </span>
                                     </div>
                                 </div>
@@ -101,14 +100,14 @@ export default function OrderShow({ order }: OrderShowProps) {
                     </div>
                 )}
 
-                {/* Shipping & Payment Details */}
-                <div className="grid grid-cols-1 border border-[#E5DFDC] bg-white sm:grid-cols-2 divide-y divide-[#E5DFDC] sm:divide-x sm:divide-y-0">
-                    <div className="p-6">
-                        <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#FF7300] uppercase">
-                            <MapPin className="h-3.5 w-3.5" />
-                            Customer & Shipping
+                {/* Shipping & Payment Panels */}
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div className="fentec-panel rounded-3xl p-7">
+                        <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-[#FF7300] uppercase">
+                            <MapPin className="h-4 w-4" />
+                            {t.track.customerShipping}
                         </div>
-                        <div className="mt-3 space-y-1 text-sm text-[#371712]">
+                        <div className="mt-4 space-y-1.5 text-sm text-[#371712]">
                             <div className="font-bold">
                                 {order.customer_name}
                             </div>
@@ -124,49 +123,51 @@ export default function OrderShow({ order }: OrderShowProps) {
                         </div>
                     </div>
 
-                    <div className="p-6">
-                        <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#FF7300] uppercase">
-                            <Package className="h-3.5 w-3.5" />
-                            Payment & Notes
+                    <div className="fentec-panel rounded-3xl p-7">
+                        <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-[#FF7300] uppercase">
+                            <Package className="h-4 w-4" />
+                            {t.track.paymentNotes}
                         </div>
-                        <div className="mt-3 space-y-1 text-sm text-[#371712]">
+                        <div className="mt-4 space-y-1.5 text-sm text-[#371712]">
                             <div>
-                                <span className="text-[#8B7A76]">Method: </span>
-                                <span className="font-semibold capitalize">
-                                    {order.payment_method.replaceAll('_', ' ')}
+                                <span className="text-[#8B7A76]">
+                                    {t.track.method}:{' '}
+                                </span>
+                                <span className="font-semibold">
+                                    {paymentLabel(order.payment_method)}
                                 </span>
                             </div>
                             <div>
                                 <span className="text-[#8B7A76]">
-                                    Delivery:{' '}
+                                    {t.track.delivery}:{' '}
                                 </span>
                                 <span className="font-semibold text-[#15803D]">
-                                    Free Direct Delivery
+                                    {t.track.freeDirectDelivery}
                                 </span>
                             </div>
                             {order.notes && (
                                 <p className="pt-1 text-xs text-[#5A3D38]">
-                                    Note: {order.notes}
+                                    {t.track.note}: {order.notes}
                                 </p>
                             )}
                         </div>
                     </div>
                 </div>
 
-                {/* Line Items Table */}
-                <div className="border border-[#E5DFDC] bg-white">
-                    <div className="border-b border-[#E5DFDC] bg-[#F8F8F8] px-6 py-3 text-xs font-bold tracking-wider text-[#5A3D38] uppercase">
-                        Ordered Vehicles
-                    </div>
-                    <div className="divide-y divide-[#E5DFDC]">
+                {/* Ordered Vehicles */}
+                <div className="fentec-panel rounded-3xl p-7">
+                    <h2 className="text-xs font-bold tracking-wider text-[#5A3D38] uppercase">
+                        {t.track.orderedVehicles}
+                    </h2>
+                    <div className="mt-5 space-y-3">
                         {(order.items ?? []).map((item) => (
                             <div
                                 key={item.id}
-                                className="flex items-center justify-between gap-4 px-6 py-4"
+                                className="flex items-center justify-between gap-4 rounded-2xl bg-[#F8F6F5] p-4"
                             >
                                 <div className="flex items-center gap-4">
                                     {item.product_image && (
-                                        <div className="flex h-14 w-20 items-center justify-center border border-[#E5DFDC] bg-white p-1.5">
+                                        <div className="flex h-14 w-20 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 shadow-[0_6px_16px_-10px_rgba(55,23,18,0.14)]">
                                             <img
                                                 src={item.product_image}
                                                 alt={item.product_name}
@@ -180,13 +181,13 @@ export default function OrderShow({ order }: OrderShowProps) {
                                         </div>
                                         <div className="text-xs text-[#8B7A76]">
                                             {item.product_sku} ·{' '}
-                                            {formatPrice(item.unit_price)} ×{' '}
+                                            {price(item.unit_price)} ×{' '}
                                             {item.quantity}
                                         </div>
                                     </div>
                                 </div>
                                 <div className="text-sm font-extrabold text-[#371712]">
-                                    {formatPrice(item.line_total)}
+                                    {price(item.line_total)}
                                 </div>
                             </div>
                         ))}

@@ -8,7 +8,7 @@ import {
     Trash2,
 } from 'lucide-react';
 import StoreLayout from '@/layouts/store-layout';
-import { formatPrice } from '@/lib/format';
+import { useI18n } from '@/lib/i18n';
 import { home } from '@/routes';
 import { clear as cartClearRoute } from '@/routes/cart';
 import {
@@ -24,6 +24,7 @@ interface CartPageProps {
 }
 
 export default function CartPage({ cart }: CartPageProps) {
+    const { t, price, categoryLabel } = useI18n();
     const { data, setData, post, processing, errors } = useForm({
         customer_name: '',
         customer_email: '',
@@ -58,69 +59,69 @@ export default function CartPage({ cart }: CartPageProps) {
 
     return (
         <StoreLayout activeNav="cart">
-            <Head title="Cart & Checkout — FenTec Store" />
+            <Head title={`${t.cart.title} — FenTec Store`} />
 
-            <div className="border-b border-[#E5DFDC] bg-white">
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
+            <section className="mx-auto max-w-[1440px] px-6 pt-10 pb-6 sm:px-8 lg:px-10">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <Link
                             href={home()}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8B7A76] hover:text-[#FF7300]"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F4F2] px-3.5 py-1.5 text-xs font-bold text-[#5A3D38] transition-colors hover:bg-[#371712] hover:text-white"
                         >
-                            <ArrowLeft className="h-3.5 w-3.5" />
-                            Continue Shopping
+                            <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+                            {t.cart.continueShopping}
                         </Link>
-                        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#371712]">
-                            Shopping Cart & Checkout
+                        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#371712]">
+                            {t.cart.title}
                         </h1>
                     </div>
                     {cart.items.length > 0 && (
                         <button
                             type="button"
                             onClick={clearCart}
-                            className="border border-[#E5DFDC] bg-white px-3 py-1.5 text-xs font-semibold text-[#5A3D38] transition-colors hover:border-[#C9302C] hover:text-[#C9302C]"
+                            className="rounded-full bg-[#F6F4F2] px-4 py-2 text-xs font-bold text-[#5A3D38] transition-colors hover:bg-[#FEF2F2] hover:text-[#C9302C]"
                         >
-                            Clear Cart
+                            {t.cart.clearCart}
                         </button>
                     )}
                 </div>
-            </div>
+            </section>
 
-            <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+            <section className="mx-auto max-w-[1440px] px-6 pb-12 sm:px-8 lg:px-10">
                 {cart.items.length === 0 ? (
-                    <div className="border border-[#E5DFDC] bg-white px-6 py-16 text-center">
-                        <ShoppingBag className="mx-auto h-10 w-10 text-[#8B7A76]" />
-                        <h2 className="mt-3 text-lg font-bold text-[#371712]">
-                            Your cart is currently empty
+                    <div className="fentec-panel rounded-3xl px-8 py-20 text-center">
+                        <ShoppingBag className="mx-auto h-11 w-11 text-[#8B7A76]" />
+                        <h2 className="mt-4 text-xl font-bold text-[#371712]">
+                            {t.cart.emptyTitle}
                         </h2>
-                        <p className="mt-1 text-sm text-[#8B7A76]">
-                            Explore our active electric bikes and scooters to start an order.
+                        <p className="mt-2 text-sm text-[#8B7A76]">
+                            {t.cart.emptySubtitle}
                         </p>
                         <Link
                             href={home()}
-                            className="mt-6 inline-flex items-center gap-2 border border-[#FF7300] bg-[#FF7300] px-6 py-2.5 text-xs font-bold tracking-wider text-white uppercase transition-colors hover:bg-[#CC5C00]"
+                            className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#FF7300] px-7 py-3 text-xs font-bold tracking-wider text-white uppercase shadow-[0_10px_24px_-8px_rgba(255,115,0,0.45)] transition-colors hover:bg-[#CC5C00]"
                         >
-                            Browse E-Bikes
-                            <ArrowRight className="h-4 w-4" />
+                            {t.cart.browseEbikes}
+                            <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                         </Link>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 border border-[#E5DFDC] bg-white lg:grid-cols-12">
-                        {/* Left: Cart Items */}
-                        <div className="border-b border-[#E5DFDC] lg:col-span-7 lg:border-r lg:border-b-0">
-                            <div className="border-b border-[#E5DFDC] bg-[#F8F8F8] px-6 py-3 text-xs font-bold tracking-wider text-[#5A3D38] uppercase">
-                                Order Items ({cart.count})
-                            </div>
+                    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+                        {/* Cart Items */}
+                        <div className="fentec-panel rounded-3xl p-6 sm:p-8 lg:col-span-7">
+                            <h2 className="text-sm font-extrabold tracking-wider text-[#5A3D38] uppercase">
+                                {t.cart.orderItems} ({cart.count})
+                            </h2>
 
-                            <div className="divide-y divide-[#E5DFDC]">
+                            <div className="mt-6 space-y-5">
                                 {cart.items.map((item) => (
                                     <div
                                         key={item.product_id}
-                                        className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center"
+                                        className="flex flex-col gap-4 rounded-2xl bg-[#F8F6F5]/80 p-4 sm:flex-row sm:items-center"
                                     >
                                         <Link
                                             href={productShow(item.slug)}
-                                            className="flex h-20 w-28 shrink-0 items-center justify-center border border-[#E5DFDC] bg-white p-2"
+                                            className="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white p-2 shadow-[0_6px_18px_-10px_rgba(55,23,18,0.12)]"
                                         >
                                             <img
                                                 src={item.image}
@@ -131,8 +132,11 @@ export default function CartPage({ cart }: CartPageProps) {
 
                                         <div className="min-w-0 flex-1">
                                             <div className="text-[11px] font-bold tracking-wider text-[#FF7300] uppercase">
-                                                {item.category_label} ·{' '}
-                                                {item.sku}
+                                                {categoryLabel(
+                                                    item.category,
+                                                    item.category_label,
+                                                )}{' '}
+                                                · {item.sku}
                                             </div>
                                             <Link
                                                 href={productShow(item.slug)}
@@ -141,13 +145,14 @@ export default function CartPage({ cart }: CartPageProps) {
                                                 {item.name}
                                             </Link>
                                             <div className="mt-1 text-xs text-[#8B7A76]">
-                                                {formatPrice(item.price)} each ·{' '}
-                                                {item.stock} available
+                                                {price(item.price)}{' '}
+                                                {t.cart.each} · {item.stock}{' '}
+                                                {t.cart.available}
                                             </div>
                                         </div>
 
                                         <div className="flex items-center justify-between gap-4 sm:justify-end">
-                                            <div className="flex items-center border border-[#E5DFDC] bg-[#F8F8F8]">
+                                            <div className="flex items-center rounded-full bg-white p-1 shadow-[0_4px_12px_-6px_rgba(55,23,18,0.12)]">
                                                 <button
                                                     type="button"
                                                     onClick={() =>
@@ -156,8 +161,8 @@ export default function CartPage({ cart }: CartPageProps) {
                                                             item.quantity - 1,
                                                         )
                                                     }
-                                                    aria-label="Decrease quantity"
-                                                    className="px-2.5 py-2 text-[#371712] hover:bg-white"
+                                                    aria-label="-"
+                                                    className="rounded-full p-2 text-[#371712] hover:bg-[#F6F4F2]"
                                                 >
                                                     <Minus className="h-3.5 w-3.5" />
                                                 </button>
@@ -176,15 +181,15 @@ export default function CartPage({ cart }: CartPageProps) {
                                                             item.quantity + 1,
                                                         )
                                                     }
-                                                    aria-label="Increase quantity"
-                                                    className="px-2.5 py-2 text-[#371712] hover:bg-white disabled:opacity-40"
+                                                    aria-label="+"
+                                                    className="rounded-full p-2 text-[#371712] hover:bg-[#F6F4F2] disabled:opacity-40"
                                                 >
                                                     <Plus className="h-3.5 w-3.5" />
                                                 </button>
                                             </div>
 
-                                            <div className="w-24 text-right text-sm font-extrabold text-[#371712]">
-                                                {formatPrice(item.line_total)}
+                                            <div className="w-24 text-end text-sm font-extrabold text-[#371712]">
+                                                {price(item.line_total)}
                                             </div>
 
                                             <button
@@ -192,8 +197,8 @@ export default function CartPage({ cart }: CartPageProps) {
                                                 onClick={() =>
                                                     removeItem(item.product_id)
                                                 }
-                                                aria-label={`Remove ${item.name}`}
-                                                className="p-1.5 text-[#8B7A76] transition-colors hover:text-[#C9302C]"
+                                                aria-label={item.name}
+                                                className="rounded-full p-2 text-[#8B7A76] transition-colors hover:bg-[#FEF2F2] hover:text-[#C9302C]"
                                             >
                                                 <Trash2 className="h-4 w-4" />
                                             </button>
@@ -202,48 +207,46 @@ export default function CartPage({ cart }: CartPageProps) {
                                 ))}
                             </div>
 
-                            {/* Totals Strip */}
-                            <div className="border-t border-[#E5DFDC] bg-[#F8F8F8] p-6">
-                                <div className="space-y-2 text-sm">
-                                    <div className="flex justify-between text-[#5A3D38]">
-                                        <span>Subtotal</span>
-                                        <span className="font-semibold text-[#371712]">
-                                            {formatPrice(cart.subtotal)}
-                                        </span>
-                                    </div>
-                                    <div className="flex justify-between text-[#5A3D38]">
-                                        <span>Delivery & Assembly</span>
-                                        <span className="font-semibold text-[#15803D]">
-                                            Free
-                                        </span>
-                                    </div>
-                                    <div className="flex justify-between border-t border-[#E5DFDC] pt-3 text-lg font-extrabold text-[#371712]">
-                                        <span>Total</span>
-                                        <span>{formatPrice(cart.total)}</span>
-                                    </div>
+                            {/* Soft Totals Summary */}
+                            <div className="mt-6 space-y-2.5 rounded-2xl bg-[#F7F5F4] p-6 text-sm">
+                                <div className="flex justify-between text-[#5A3D38]">
+                                    <span>{t.cart.subtotal}</span>
+                                    <span className="font-semibold text-[#371712]">
+                                        {price(cart.subtotal)}
+                                    </span>
+                                </div>
+                                <div className="flex justify-between text-[#5A3D38]">
+                                    <span>{t.cart.deliveryAssembly}</span>
+                                    <span className="font-semibold text-[#15803D]">
+                                        {t.cart.free}
+                                    </span>
+                                </div>
+                                <div className="flex justify-between pt-3 text-xl font-extrabold text-[#371712]">
+                                    <span>{t.cart.total}</span>
+                                    <span>{price(cart.total)}</span>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Right: Checkout Form */}
-                        <div className="lg:col-span-5">
-                            <div className="border-b border-[#E5DFDC] bg-[#F8F8F8] px-6 py-3 text-xs font-bold tracking-wider text-[#5A3D38] uppercase">
-                                Delivery & Order Confirmation
-                            </div>
+                        {/* Checkout Form */}
+                        <div className="fentec-panel rounded-3xl p-6 sm:p-8 lg:col-span-5">
+                            <h2 className="text-sm font-extrabold tracking-wider text-[#5A3D38] uppercase">
+                                {t.cart.deliverySection}
+                            </h2>
 
                             <form
                                 onSubmit={handleCheckout}
-                                className="space-y-4 p-6"
+                                className="mt-6 space-y-4"
                             >
                                 {(errors as Record<string, string>).cart && (
-                                    <div className="border border-[#C9302C] bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#C9302C]">
+                                    <div className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-xs font-medium text-[#C9302C]">
                                         {(errors as Record<string, string>).cart}
                                     </div>
                                 )}
 
                                 <div>
                                     <label className="block text-xs font-bold tracking-wider text-[#5A3D38] uppercase">
-                                        Full Name *
+                                        {t.cart.fullName}
                                     </label>
                                     <input
                                         type="text"
@@ -255,8 +258,7 @@ export default function CartPage({ cart }: CartPageProps) {
                                                 e.target.value,
                                             )
                                         }
-                                        placeholder="e.g. Karim Benali"
-                                        className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2.5 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                        className="mt-1.5 w-full rounded-2xl bg-[#F6F4F2] px-4 py-3 text-sm text-[#371712] transition-all focus:bg-white focus:shadow-[0_0_0_2px_#FF7300] focus:outline-none"
                                     />
                                     {errors.customer_name && (
                                         <p className="mt-1 text-xs text-[#C9302C]">
@@ -268,7 +270,7 @@ export default function CartPage({ cart }: CartPageProps) {
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                     <div>
                                         <label className="block text-xs font-bold tracking-wider text-[#5A3D38] uppercase">
-                                            Email *
+                                            {t.cart.email}
                                         </label>
                                         <input
                                             type="email"
@@ -280,8 +282,7 @@ export default function CartPage({ cart }: CartPageProps) {
                                                     e.target.value,
                                                 )
                                             }
-                                            placeholder="you@example.com"
-                                            className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2.5 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                            className="mt-1.5 w-full rounded-2xl bg-[#F6F4F2] px-4 py-3 text-sm text-[#371712] transition-all focus:bg-white focus:shadow-[0_0_0_2px_#FF7300] focus:outline-none"
                                         />
                                         {errors.customer_email && (
                                             <p className="mt-1 text-xs text-[#C9302C]">
@@ -292,7 +293,7 @@ export default function CartPage({ cart }: CartPageProps) {
 
                                     <div>
                                         <label className="block text-xs font-bold tracking-wider text-[#5A3D38] uppercase">
-                                            Phone *
+                                            {t.cart.phone}
                                         </label>
                                         <input
                                             type="tel"
@@ -304,8 +305,7 @@ export default function CartPage({ cart }: CartPageProps) {
                                                     e.target.value,
                                                 )
                                             }
-                                            placeholder="+213 550 00 00 00"
-                                            className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2.5 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                            className="mt-1.5 w-full rounded-2xl bg-[#F6F4F2] px-4 py-3 text-sm text-[#371712] transition-all focus:bg-white focus:shadow-[0_0_0_2px_#FF7300] focus:outline-none"
                                         />
                                         {errors.customer_phone && (
                                             <p className="mt-1 text-xs text-[#C9302C]">
@@ -317,7 +317,7 @@ export default function CartPage({ cart }: CartPageProps) {
 
                                 <div>
                                     <label className="block text-xs font-bold tracking-wider text-[#5A3D38] uppercase">
-                                        Shipping Address *
+                                        {t.cart.address}
                                     </label>
                                     <input
                                         type="text"
@@ -329,8 +329,7 @@ export default function CartPage({ cart }: CartPageProps) {
                                                 e.target.value,
                                             )
                                         }
-                                        placeholder="Street address, building, apartment"
-                                        className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2.5 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                        className="mt-1.5 w-full rounded-2xl bg-[#F6F4F2] px-4 py-3 text-sm text-[#371712] transition-all focus:bg-white focus:shadow-[0_0_0_2px_#FF7300] focus:outline-none"
                                     />
                                     {errors.shipping_address && (
                                         <p className="mt-1 text-xs text-[#C9302C]">
@@ -342,7 +341,7 @@ export default function CartPage({ cart }: CartPageProps) {
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                     <div>
                                         <label className="block text-xs font-bold tracking-wider text-[#5A3D38] uppercase">
-                                            City *
+                                            {t.cart.city}
                                         </label>
                                         <input
                                             type="text"
@@ -354,8 +353,7 @@ export default function CartPage({ cart }: CartPageProps) {
                                                     e.target.value,
                                                 )
                                             }
-                                            placeholder="Algiers"
-                                            className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2.5 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                            className="mt-1.5 w-full rounded-2xl bg-[#F6F4F2] px-4 py-3 text-sm text-[#371712] transition-all focus:bg-white focus:shadow-[0_0_0_2px_#FF7300] focus:outline-none"
                                         />
                                         {errors.shipping_city && (
                                             <p className="mt-1 text-xs text-[#C9302C]">
@@ -366,7 +364,7 @@ export default function CartPage({ cart }: CartPageProps) {
 
                                     <div>
                                         <label className="block text-xs font-bold tracking-wider text-[#5A3D38] uppercase">
-                                            Region / Wilaya
+                                            {t.cart.region}
                                         </label>
                                         <input
                                             type="text"
@@ -377,25 +375,25 @@ export default function CartPage({ cart }: CartPageProps) {
                                                     e.target.value,
                                                 )
                                             }
-                                            placeholder="Optional"
-                                            className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2.5 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                            placeholder={t.cart.optional}
+                                            className="mt-1.5 w-full rounded-2xl bg-[#F6F4F2] px-4 py-3 text-sm text-[#371712] transition-all focus:bg-white focus:shadow-[0_0_0_2px_#FF7300] focus:outline-none"
                                         />
                                     </div>
                                 </div>
 
                                 <div>
                                     <label className="block text-xs font-bold tracking-wider text-[#5A3D38] uppercase">
-                                        Payment Method *
+                                        {t.cart.paymentMethod}
                                     </label>
-                                    <div className="mt-1.5 grid grid-cols-2 gap-2">
+                                    <div className="mt-1.5 grid grid-cols-2 gap-2.5">
                                         {[
                                             {
                                                 value: 'cash_on_delivery',
-                                                label: 'Cash on Delivery',
+                                                label: t.payment.cash_on_delivery,
                                             },
                                             {
                                                 value: 'bank_transfer',
-                                                label: 'Bank Transfer',
+                                                label: t.payment.bank_transfer,
                                             },
                                         ].map((option) => (
                                             <button
@@ -407,11 +405,11 @@ export default function CartPage({ cart }: CartPageProps) {
                                                         option.value,
                                                     )
                                                 }
-                                                className={`border px-3 py-2.5 text-xs font-bold uppercase transition-colors ${
+                                                className={`rounded-2xl px-3.5 py-3 text-xs font-bold uppercase transition-all ${
                                                     data.payment_method ===
                                                     option.value
-                                                        ? 'border-[#FF7300] bg-[#FFF3E8] text-[#FF7300]'
-                                                        : 'border-[#E5DFDC] bg-white text-[#5A3D38] hover:border-[#371712]'
+                                                        ? 'bg-[#FFF3E8] text-[#FF7300] shadow-[0_6px_18px_-6px_rgba(255,115,0,0.3)]'
+                                                        : 'bg-[#F6F4F2] text-[#5A3D38] hover:text-[#371712]'
                                                 }`}
                                             >
                                                 {option.label}
@@ -422,7 +420,7 @@ export default function CartPage({ cart }: CartPageProps) {
 
                                 <div>
                                     <label className="block text-xs font-bold tracking-wider text-[#5A3D38] uppercase">
-                                        Delivery Notes
+                                        {t.cart.notes}
                                     </label>
                                     <textarea
                                         rows={2}
@@ -430,19 +428,19 @@ export default function CartPage({ cart }: CartPageProps) {
                                         onChange={(e) =>
                                             setData('notes', e.target.value)
                                         }
-                                        placeholder="Preferred delivery window or instructions..."
-                                        className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                        placeholder={t.cart.notesPlaceholder}
+                                        className="mt-1.5 w-full rounded-2xl bg-[#F6F4F2] px-4 py-3 text-sm text-[#371712] transition-all focus:bg-white focus:shadow-[0_0_0_2px_#FF7300] focus:outline-none"
                                     />
                                 </div>
 
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="w-full border border-[#FF7300] bg-[#FF7300] px-6 py-3.5 text-sm font-extrabold tracking-wider text-white uppercase transition-colors hover:border-[#CC5C00] hover:bg-[#CC5C00] disabled:opacity-60"
+                                    className="w-full rounded-full bg-[#FF7300] px-6 py-4 text-sm font-extrabold tracking-wider text-white uppercase shadow-[0_12px_28px_-8px_rgba(255,115,0,0.48)] transition-all duration-200 hover:bg-[#CC5C00] disabled:opacity-60"
                                 >
                                     {processing
-                                        ? 'Placing Order...'
-                                        : `Place Order · ${formatPrice(cart.total)}`}
+                                        ? t.cart.placingOrder
+                                        : `${t.cart.placeOrder} · ${price(cart.total)}`}
                                 </button>
                             </form>
                         </div>

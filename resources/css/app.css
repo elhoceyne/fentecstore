@@ -14,8 +14,8 @@
         'Noto Color Emoji';
 
     --radius-lg: var(--radius);
-    --radius-md: var(--radius);
-    --radius-sm: var(--radius);
+    --radius-md: calc(var(--radius) - 4px);
+    --radius-sm: calc(var(--radius) - 8px);
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -51,7 +51,7 @@
     --color-fentec-espresso: #371712;
     --color-fentec-espresso-light: #5A3D38;
     --color-fentec-muted: #8B7A76;
-    --color-fentec-canvas: #F8F8F8;
+    --color-fentec-canvas: #FFFFFF;
     --color-fentec-dark: #1A1A1A;
 
     --color-chart-1: var(--chart-1);
@@ -70,9 +70,9 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* FenTec Mobility Design System — Flat Architectural Tokens */
+/* FenTec Mobility — Soft Borderless White-Ocean & Frosted Glass Tokens */
 :root {
-    --background: #F8F8F8;
+    --background: #FFFFFF;
     --foreground: #371712;
     --card: #FFFFFF;
     --card-foreground: #371712;
@@ -80,30 +80,30 @@
     --popover-foreground: #371712;
     --primary: #FF7300;
     --primary-foreground: #FFFFFF;
-    --secondary: #EFECE9;
+    --secondary: #F6F4F2;
     --secondary-foreground: #371712;
-    --muted: #F2EFED;
+    --muted: #F6F4F2;
     --muted-foreground: #8B7A76;
-    --accent: #FFF3E8;
+    --accent: #FFF4EB;
     --accent-foreground: #371712;
     --destructive: #C9302C;
     --destructive-foreground: #FFFFFF;
-    --border: #E5DFDC;
-    --input: #E5DFDC;
+    --border: transparent;
+    --input: #F4F1EF;
     --ring: #FF7300;
     --chart-1: #FF7300;
     --chart-2: #371712;
     --chart-3: #5A3D38;
     --chart-4: #FF9A40;
     --chart-5: #8B7A76;
-    --radius: 2px;
-    --sidebar: #FFFFFF;
+    --radius: 1rem;
+    --sidebar: rgba(255, 255, 255, 0.72);
     --sidebar-foreground: #371712;
     --sidebar-primary: #FF7300;
     --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #FFF3E8;
+    --sidebar-accent: #FFF4EB;
     --sidebar-accent-foreground: #371712;
-    --sidebar-border: #E5DFDC;
+    --sidebar-border: transparent;
     --sidebar-ring: #FF7300;
 }
 
@@ -124,20 +124,24 @@
     --accent-foreground: #F8F8F8;
     --destructive: #E04844;
     --destructive-foreground: #FFFFFF;
-    --border: #33302E;
-    --input: #33302E;
+    --border: transparent;
+    --input: #2A2A2A;
     --ring: #FF7300;
-    --sidebar: #1A1A1A;
+    --sidebar: rgba(26, 26, 26, 0.72);
     --sidebar-foreground: #F8F8F8;
     --sidebar-primary: #FF7300;
     --sidebar-primary-foreground: #FFFFFF;
     --sidebar-accent: #2A2A2A;
     --sidebar-accent-foreground: #F8F8F8;
-    --sidebar-border: #33302E;
+    --sidebar-border: transparent;
     --sidebar-ring: #FF7300;
 }
 
 @layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
     * {
         @apply border-border outline-ring/50;
     }
@@ -145,4 +149,56 @@
     body {
         @apply bg-background text-foreground font-sans;
     }
+
+    html[dir='rtl'] body {
+        font-family: 'Tajawal', 'Outfit', ui-sans-serif, system-ui, sans-serif;
+    }
+}
+
+/* Frosted Glass Navbar & Sidebar */
+.fentec-glass {
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(28px) saturate(1.75);
+    -webkit-backdrop-filter: blur(28px) saturate(1.75);
+    box-shadow: 0 10px 36px -10px rgba(55, 23, 18, 0.11);
+}
+
+/* Floating Image Stage Shadow */
+.fentec-image-float {
+    box-shadow:
+        0 14px 40px -16px rgba(55, 23, 18, 0.13),
+        0 4px 14px -4px rgba(55, 23, 18, 0.05);
+    transition:
+        box-shadow 260ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        transform 260ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.fentec-image-float:hover {
+    box-shadow:
+        0 22px 54px -16px rgba(55, 23, 18, 0.16),
+        0 8px 24px -8px rgba(255, 115, 0, 0.14);
+}
+
+/* Soft Surface Panel (Layout Separation by Shadow, Not Borders) */
+.fentec-panel {
+    background: #FFFFFF;
+    box-shadow:
+        0 12px 38px -16px rgba(55, 23, 18, 0.09),
+        0 2px 10px -2px rgba(55, 23, 18, 0.04);
+}
+
+@keyframes fentecFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fentec-in {
+    animation: fentecFadeIn 240ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
 }
