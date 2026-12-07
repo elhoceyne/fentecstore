@@ -94,7 +94,11 @@ export interface StatusOption {
     label: string;
 }
 
+export type AppLocale = 'en' | 'fr' | 'ar';
+
 export interface SharedStoreProps {
+    locale: AppLocale;
+    dir: 'ltr' | 'rtl';
     auth: {
         user: {
             id: number;
@@ -104,6 +108,7 @@ export interface SharedStoreProps {
     };
     cartCount: number;
     cartSubtotal: number;
+    cartProductIds: number[];
     flash?: {
         success?: string | null;
         error?: string | null;

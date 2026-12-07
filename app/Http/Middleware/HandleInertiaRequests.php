@@ -43,11 +43,14 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'locale' => app()->getLocale(),
+            'dir' => app()->getLocale() === 'ar' ? 'rtl' : 'ltr',
             'auth' => [
                 'user' => $request->user(),
             ],
             'cartCount' => $cartSummary['count'],
             'cartSubtotal' => $cartSummary['subtotal'],
+            'cartProductIds' => array_column($cartSummary['items'], 'product_id'),
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
