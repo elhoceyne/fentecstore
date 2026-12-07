@@ -1,6 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import StoreLayout from '@/layouts/store-layout';
+import { useI18n } from '@/lib/i18n';
 import {
     index as adminProductsIndex,
     store as adminProductStore,
@@ -19,6 +20,7 @@ export default function AdminProductForm({
     categories,
     availableImages,
 }: AdminProductFormProps) {
+    const { t, categoryLabel } = useI18n();
     const isEditing = product !== null;
 
     const { data, setData, post, put, processing, errors } = useForm({
@@ -74,46 +76,44 @@ export default function AdminProductForm({
         });
     }
 
+    const inputClass =
+        'mt-1.5 w-full rounded-2xl bg-[#F6F4F2] px-4 py-3 text-sm text-[#371712] transition-all focus:bg-white focus:shadow-[0_0_0_2px_#FF7300] focus:outline-none';
+
     return (
         <StoreLayout activeNav="admin-products">
             <Head
                 title={
                     isEditing
-                        ? `Edit ${product.name} — FenTec Store`
-                        : 'Add E-Bike — FenTec Store'
+                        ? `${t.admin.editProduct} ${product.name} — FenTec Store`
+                        : `${t.admin.addNewEbike} — FenTec Store`
                 }
             />
 
-            <div className="border-b border-[#E5DFDC] bg-white">
-                <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
-                    <Link
-                        href={adminProductsIndex()}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8B7A76] hover:text-[#FF7300]"
-                    >
-                        <ArrowLeft className="h-3.5 w-3.5" />
-                        Back to Products
-                    </Link>
-                    <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#371712]">
-                        {isEditing ? `Edit ${product.name}` : 'Add New E-Bike'}
-                    </h1>
-                </div>
-            </div>
-
-            <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-                <form
-                    onSubmit={handleSubmit}
-                    className="divide-y divide-[#E5DFDC] border border-[#E5DFDC] bg-white"
+            <section className="mx-auto max-w-4xl px-6 py-10 sm:px-8 lg:px-10">
+                <Link
+                    href={adminProductsIndex()}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F4F2] px-3.5 py-1.5 text-xs font-bold text-[#5A3D38] transition-colors hover:bg-[#371712] hover:text-white"
                 >
+                    <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+                    {t.admin.backToProducts}
+                </Link>
+                <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#371712]">
+                    {isEditing
+                        ? `${t.admin.editProduct} ${product.name}`
+                        : t.admin.addNewEbike}
+                </h1>
+
+                <form onSubmit={handleSubmit} className="mt-8 space-y-8">
                     {/* Core Product Details */}
-                    <div className="space-y-4 p-6 sm:p-8">
-                        <h2 className="text-xs font-bold tracking-[0.14em] text-[#FF7300] uppercase">
-                            Core Product Details
+                    <div className="fentec-panel space-y-5 rounded-3xl p-8">
+                        <h2 className="text-sm font-extrabold tracking-wider text-[#FF7300] uppercase">
+                            {t.admin.coreDetails}
                         </h2>
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
                                 <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                    Model Name *
+                                    {t.admin.modelName}
                                 </label>
                                 <input
                                     type="text"
@@ -122,7 +122,7 @@ export default function AdminProductForm({
                                     onChange={(e) =>
                                         setData('name', e.target.value)
                                     }
-                                    className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                    className={inputClass}
                                 />
                                 {errors.name && (
                                     <p className="mt-1 text-xs text-[#C9302C]">
@@ -133,7 +133,7 @@ export default function AdminProductForm({
 
                             <div>
                                 <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                    SKU *
+                                    {t.admin.sku}
                                 </label>
                                 <input
                                     type="text"
@@ -143,7 +143,7 @@ export default function AdminProductForm({
                                         setData('sku', e.target.value)
                                     }
                                     placeholder="FT-CTY-009"
-                                    className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 font-mono text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                    className={`${inputClass} font-mono`}
                                 />
                                 {errors.sku && (
                                     <p className="mt-1 text-xs text-[#C9302C]">
@@ -156,21 +156,24 @@ export default function AdminProductForm({
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
                             <div>
                                 <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                    Category *
+                                    {t.admin.category}
                                 </label>
                                 <select
                                     value={data.category}
                                     onChange={(e) =>
                                         setData('category', e.target.value)
                                     }
-                                    className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                    className={inputClass}
                                 >
                                     {categories.map((cat) => (
                                         <option
                                             key={cat.value}
                                             value={cat.value}
                                         >
-                                            {cat.label}
+                                            {categoryLabel(
+                                                cat.value,
+                                                cat.label,
+                                            )}
                                         </option>
                                     ))}
                                 </select>
@@ -178,7 +181,7 @@ export default function AdminProductForm({
 
                             <div>
                                 <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                    Price (USD) *
+                                    {t.admin.priceUsd}
                                 </label>
                                 <input
                                     type="number"
@@ -189,7 +192,7 @@ export default function AdminProductForm({
                                     onChange={(e) =>
                                         setData('price', e.target.value)
                                     }
-                                    className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                    className={inputClass}
                                 />
                                 {errors.price && (
                                     <p className="mt-1 text-xs text-[#C9302C]">
@@ -200,7 +203,7 @@ export default function AdminProductForm({
 
                             <div>
                                 <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                    Compare At Price
+                                    {t.admin.compareAtPrice}
                                 </label>
                                 <input
                                     type="number"
@@ -213,7 +216,7 @@ export default function AdminProductForm({
                                             e.target.value,
                                         )
                                     }
-                                    className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                    className={inputClass}
                                 />
                                 {errors.compare_at_price && (
                                     <p className="mt-1 text-xs text-[#C9302C]">
@@ -224,7 +227,7 @@ export default function AdminProductForm({
 
                             <div>
                                 <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                    Stock *
+                                    {t.admin.stockLabel}
                                 </label>
                                 <input
                                     type="number"
@@ -234,13 +237,13 @@ export default function AdminProductForm({
                                     onChange={(e) =>
                                         setData('stock', e.target.value)
                                     }
-                                    className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                    className={inputClass}
                                 />
                             </div>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-6 pt-2">
-                            <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#371712]">
+                            <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-[#371712]">
                                 <input
                                     type="checkbox"
                                     checked={data.is_active}
@@ -249,9 +252,9 @@ export default function AdminProductForm({
                                     }
                                     className="h-4 w-4 accent-[#FF7300]"
                                 />
-                                Active (Visible on public store)
+                                {t.admin.activeVisibleLabel}
                             </label>
-                            <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#371712]">
+                            <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-[#371712]">
                                 <input
                                     type="checkbox"
                                     checked={data.is_featured}
@@ -260,13 +263,13 @@ export default function AdminProductForm({
                                     }
                                     className="h-4 w-4 accent-[#FF7300]"
                                 />
-                                Featured model
+                                {t.admin.featuredLabel}
                             </label>
                         </div>
 
                         <div>
                             <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                Short Description *
+                                {t.admin.shortDescription}
                             </label>
                             <input
                                 type="text"
@@ -275,13 +278,13 @@ export default function AdminProductForm({
                                 onChange={(e) =>
                                     setData('short_description', e.target.value)
                                 }
-                                className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                className={inputClass}
                             />
                         </div>
 
                         <div>
                             <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                Full Description *
+                                {t.admin.fullDescription}
                             </label>
                             <textarea
                                 rows={4}
@@ -290,37 +293,37 @@ export default function AdminProductForm({
                                 onChange={(e) =>
                                     setData('description', e.target.value)
                                 }
-                                className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                className={inputClass}
                             />
                         </div>
                     </div>
 
                     {/* Server-Fetched FenTec Asset Picker */}
-                    <div className="space-y-4 p-6 sm:p-8">
-                        <h2 className="text-xs font-bold tracking-[0.14em] text-[#FF7300] uppercase">
-                            Vehicle Image (FenTec Server Assets)
+                    <div className="fentec-panel space-y-5 rounded-3xl p-8">
+                        <h2 className="text-sm font-extrabold tracking-wider text-[#FF7300] uppercase">
+                            {t.admin.vehicleImage}
                         </h2>
 
-                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                             {availableImages.map((img) => (
                                 <button
                                     key={img.path}
                                     type="button"
                                     onClick={() => setData('image', img.path)}
-                                    className={`flex flex-col border p-2 text-left transition-colors ${
+                                    className={`flex flex-col rounded-2xl bg-white p-3 text-start transition-all ${
                                         data.image === img.path
-                                            ? 'border-[#FF7300] bg-[#FFFBF8]'
-                                            : 'border-[#E5DFDC] bg-white hover:border-[#371712]'
+                                            ? 'shadow-[0_12px_28px_-10px_rgba(255,115,0,0.4)] ring-2 ring-[#FF7300]'
+                                            : 'shadow-[0_6px_18px_-10px_rgba(55,23,18,0.12)] hover:shadow-[0_10px_24px_-10px_rgba(55,23,18,0.18)]'
                                     }`}
                                 >
-                                    <div className="flex aspect-[16/10] items-center justify-center bg-white p-1">
+                                    <div className="flex aspect-[16/10] items-center justify-center p-1">
                                         <img
                                             src={img.path}
                                             alt={img.label}
                                             className="h-full w-full object-contain"
                                         />
                                     </div>
-                                    <span className="mt-1.5 truncate text-[11px] font-semibold text-[#371712]">
+                                    <span className="mt-2 truncate text-[11px] font-semibold text-[#371712]">
                                         {img.label}
                                     </span>
                                 </button>
@@ -329,15 +332,15 @@ export default function AdminProductForm({
                     </div>
 
                     {/* Technical Specifications */}
-                    <div className="space-y-4 p-6 sm:p-8">
-                        <h2 className="text-xs font-bold tracking-[0.14em] text-[#FF7300] uppercase">
-                            Technical Specifications
+                    <div className="fentec-panel space-y-5 rounded-3xl p-8">
+                        <h2 className="text-sm font-extrabold tracking-wider text-[#FF7300] uppercase">
+                            {t.store.technicalSpecs}
                         </h2>
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                             <div>
                                 <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                    Motor
+                                    {t.store.specMotor}
                                 </label>
                                 <input
                                     type="text"
@@ -345,13 +348,12 @@ export default function AdminProductForm({
                                     onChange={(e) =>
                                         setSpec('motor', e.target.value)
                                     }
-                                    placeholder="500W Brushless Hub"
-                                    className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                    className={inputClass}
                                 />
                             </div>
                             <div>
                                 <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                    Battery
+                                    {t.store.specBattery}
                                 </label>
                                 <input
                                     type="text"
@@ -359,13 +361,12 @@ export default function AdminProductForm({
                                     onChange={(e) =>
                                         setSpec('battery', e.target.value)
                                     }
-                                    placeholder="48V 14Ah Li-Ion"
-                                    className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                    className={inputClass}
                                 />
                             </div>
                             <div>
                                 <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                    Range (km)
+                                    {t.store.specRange} (km)
                                 </label>
                                 <input
                                     type="number"
@@ -373,13 +374,12 @@ export default function AdminProductForm({
                                     onChange={(e) =>
                                         setSpec('range_km', e.target.value)
                                     }
-                                    placeholder="95"
-                                    className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                    className={inputClass}
                                 />
                             </div>
                             <div>
                                 <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                    Top Speed (km/h)
+                                    {t.store.specTopSpeed} (km/h)
                                 </label>
                                 <input
                                     type="number"
@@ -387,13 +387,12 @@ export default function AdminProductForm({
                                     onChange={(e) =>
                                         setSpec('top_speed_kmh', e.target.value)
                                     }
-                                    placeholder="35"
-                                    className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                    className={inputClass}
                                 />
                             </div>
                             <div>
                                 <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                    Weight (kg)
+                                    {t.store.specWeight} (kg)
                                 </label>
                                 <input
                                     type="number"
@@ -402,13 +401,12 @@ export default function AdminProductForm({
                                     onChange={(e) =>
                                         setSpec('weight_kg', e.target.value)
                                     }
-                                    placeholder="21.5"
-                                    className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                    className={inputClass}
                                 />
                             </div>
                             <div>
                                 <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                    Charging Time
+                                    {t.store.specCharging}
                                 </label>
                                 <input
                                     type="text"
@@ -416,13 +414,12 @@ export default function AdminProductForm({
                                     onChange={(e) =>
                                         setSpec('charging_time', e.target.value)
                                     }
-                                    placeholder="4–5 hours"
-                                    className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                    className={inputClass}
                                 />
                             </div>
                             <div>
                                 <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                    Brakes
+                                    {t.store.specBrakes}
                                 </label>
                                 <input
                                     type="text"
@@ -430,13 +427,12 @@ export default function AdminProductForm({
                                     onChange={(e) =>
                                         setSpec('brakes', e.target.value)
                                     }
-                                    placeholder="Hydraulic Disc 180mm"
-                                    className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                    className={inputClass}
                                 />
                             </div>
                             <div>
                                 <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                    Wheel Size
+                                    {t.store.specWheels}
                                 </label>
                                 <input
                                     type="text"
@@ -444,13 +440,12 @@ export default function AdminProductForm({
                                     onChange={(e) =>
                                         setSpec('wheel_size', e.target.value)
                                     }
-                                    placeholder='27.5" Anti-Puncture'
-                                    className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                    className={inputClass}
                                 />
                             </div>
                             <div>
                                 <label className="block text-xs font-bold text-[#5A3D38] uppercase">
-                                    Frame
+                                    {t.store.specFrame}
                                 </label>
                                 <input
                                     type="text"
@@ -458,31 +453,30 @@ export default function AdminProductForm({
                                     onChange={(e) =>
                                         setSpec('frame', e.target.value)
                                     }
-                                    placeholder="6061 Aluminum Alloy"
-                                    className="mt-1.5 w-full border border-[#E5DFDC] bg-[#F8F8F8] px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:bg-white focus:outline-none"
+                                    className={inputClass}
                                 />
                             </div>
                         </div>
                     </div>
 
                     {/* Submit Row */}
-                    <div className="flex items-center justify-end gap-3 bg-[#F8F8F8] px-6 py-4 sm:px-8">
+                    <div className="flex items-center justify-end gap-3">
                         <Link
                             href={adminProductsIndex()}
-                            className="border border-[#E5DFDC] bg-white px-5 py-2.5 text-xs font-bold text-[#5A3D38] uppercase hover:border-[#371712] hover:text-[#371712]"
+                            className="rounded-full bg-[#F6F4F2] px-6 py-3 text-xs font-bold text-[#5A3D38] uppercase transition-colors hover:bg-[#371712] hover:text-white"
                         >
-                            Cancel
+                            {t.admin.cancel}
                         </Link>
                         <button
                             type="submit"
                             disabled={processing}
-                            className="border border-[#FF7300] bg-[#FF7300] px-6 py-2.5 text-xs font-extrabold tracking-wider text-white uppercase transition-colors hover:bg-[#CC5C00] disabled:opacity-60"
+                            className="rounded-full bg-[#FF7300] px-7 py-3 text-xs font-extrabold tracking-wider text-white uppercase shadow-[0_10px_24px_-8px_rgba(255,115,0,0.45)] transition-colors hover:bg-[#CC5C00] disabled:opacity-60"
                         >
                             {processing
-                                ? 'Saving...'
+                                ? t.admin.saving
                                 : isEditing
-                                  ? 'Update Product'
-                                  : 'Create Product'}
+                                  ? t.admin.updateProduct
+                                  : t.admin.createProduct}
                         </button>
                     </div>
                 </form>

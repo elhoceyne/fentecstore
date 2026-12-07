@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import StoreLayout from '@/layouts/store-layout';
-import { formatPrice } from '@/lib/format';
+import { useI18n } from '@/lib/i18n';
 import {
     create as adminProductCreate,
     destroy as adminProductDestroy,
@@ -42,6 +42,7 @@ export default function AdminProductsIndex({
     categories,
     filters,
 }: AdminProductsIndexProps) {
+    const { t, price, categoryLabel } = useI18n();
     const [search, setSearch] = useState(filters.search);
 
     function applyFilter(next: {
@@ -74,7 +75,7 @@ export default function AdminProductsIndex({
     }
 
     function handleDelete(product: StoreProduct) {
-        if (!window.confirm(`Delete "${product.name}"? This cannot be undone.`)) {
+        if (!window.confirm(t.admin.confirmDelete)) {
             return;
         }
 
@@ -85,171 +86,171 @@ export default function AdminProductsIndex({
 
     return (
         <StoreLayout activeNav="admin-products">
-            <Head title="Product Management — FenTec Store" />
+            <Head title={`${t.admin.productsTitle} — FenTec Store`} />
 
-            <section className="border-b border-[#E5DFDC] bg-white">
-                <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                        <div>
-                            <div className="text-xs font-bold tracking-[0.14em] text-[#FF7300] uppercase">
-                                Store Administration
-                            </div>
-                            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#371712]">
-                                Products & Active Inventory
-                            </h1>
+            <section className="mx-auto max-w-[1440px] px-6 pt-10 pb-4 sm:px-8 lg:px-10">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                    <h1 className="text-3xl font-extrabold tracking-tight text-[#371712]">
+                        {t.admin.productsTitle}
+                    </h1>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                applyFilter({ search });
+                            }}
+                            className="flex items-center rounded-full bg-[#F6F4F2] px-3.5 py-1 shadow-[0_6px_22px_-12px_rgba(55,23,18,0.12)] focus-within:bg-white focus-within:shadow-[0_10px_28px_-10px_rgba(255,115,0,0.22)]"
+                        >
+                            <Search className="h-4 w-4 text-[#8B7A76]" />
+                            <input
+                                type="text"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder={t.admin.searchProductsPlaceholder}
+                                className="w-44 bg-transparent px-2.5 py-2 text-sm text-[#371712] placeholder-[#8B7A76] focus:outline-none"
+                            />
+                        </form>
+
+                        <select
+                            value={filters.category}
+                            onChange={(e) =>
+                                applyFilter({ category: e.target.value })
+                            }
+                            aria-label={t.admin.allCategories}
+                            className="rounded-full bg-[#F6F4F2] px-4 py-2.5 text-sm font-semibold text-[#371712] focus:bg-white focus:outline-none"
+                        >
+                            <option value="">{t.admin.allCategories}</option>
+                            {categories.map((cat) => (
+                                <option key={cat.value} value={cat.value}>
+                                    {categoryLabel(cat.value, cat.label)}
+                                </option>
+                            ))}
+                        </select>
+
+                        <Link
+                            href={adminProductCreate()}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#FF7300] px-5 py-2.5 text-xs font-extrabold tracking-wider text-white uppercase shadow-[0_8px_22px_-6px_rgba(255,115,0,0.45)] transition-colors hover:bg-[#CC5C00]"
+                        >
+                            <Plus className="h-4 w-4" />
+                            {t.admin.addEbike}
+                        </Link>
+                    </div>
+                </div>
+
+                {/* Soft Shadow KPI Strip */}
+                <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                    <div className="fentec-panel rounded-3xl p-5">
+                        <div className="text-[11px] font-bold tracking-wider text-[#8B7A76] uppercase">
+                            {t.admin.totalModels}
                         </div>
-
-                        <div className="flex flex-wrap items-center gap-2">
-                            <form
-                                onSubmit={(e) => {
-                                    e.preventDefault();
-                                    applyFilter({ search });
-                                }}
-                                className="flex items-center border border-[#E5DFDC] bg-[#F8F8F8] focus-within:border-[#FF7300]"
-                            >
-                                <Search className="ml-3 h-4 w-4 text-[#8B7A76]" />
-                                <input
-                                    type="text"
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Name or SKU..."
-                                    className="w-44 bg-transparent px-2.5 py-2 text-sm text-[#371712] placeholder-[#8B7A76] focus:outline-none"
-                                />
-                            </form>
-
-                            <select
-                                value={filters.category}
-                                onChange={(e) =>
-                                    applyFilter({ category: e.target.value })
-                                }
-                                aria-label="Filter by category"
-                                className="border border-[#E5DFDC] bg-white px-3 py-2 text-sm text-[#371712] focus:border-[#FF7300] focus:outline-none"
-                            >
-                                <option value="">All Categories</option>
-                                {categories.map((cat) => (
-                                    <option key={cat.value} value={cat.value}>
-                                        {cat.label}
-                                    </option>
-                                ))}
-                            </select>
-
-                            <Link
-                                href={adminProductCreate()}
-                                className="inline-flex items-center gap-1.5 border border-[#FF7300] bg-[#FF7300] px-4 py-2 text-xs font-extrabold tracking-wider text-white uppercase transition-colors hover:bg-[#CC5C00]"
-                            >
-                                <Plus className="h-4 w-4" />
-                                Add E-Bike
-                            </Link>
+                        <div className="mt-1.5 text-2xl font-extrabold text-[#371712]">
+                            {stats.total}
+                        </div>
+                    </div>
+                    <div className="fentec-panel rounded-3xl p-5">
+                        <div className="text-[11px] font-bold tracking-wider text-[#8B7A76] uppercase">
+                            {t.admin.activeOnStore}
+                        </div>
+                        <div className="mt-1.5 text-2xl font-extrabold text-[#15803D]">
+                            {stats.active}
+                        </div>
+                    </div>
+                    <div className="fentec-panel rounded-3xl p-5">
+                        <div className="text-[11px] font-bold tracking-wider text-[#8B7A76] uppercase">
+                            {t.admin.inactiveHidden}
+                        </div>
+                        <div className="mt-1.5 text-2xl font-extrabold text-[#8B7A76]">
+                            {stats.inactive}
+                        </div>
+                    </div>
+                    <div className="fentec-panel rounded-3xl p-5">
+                        <div className="text-[11px] font-bold tracking-wider text-[#8B7A76] uppercase">
+                            {t.admin.lowStock}
+                        </div>
+                        <div className="mt-1.5 text-2xl font-extrabold text-[#FF7300]">
+                            {stats.low_stock}
                         </div>
                     </div>
                 </div>
 
-                {/* Flat Hairline Stats */}
-                <div className="border-t border-[#E5DFDC]">
-                    <div className="mx-auto grid max-w-7xl grid-cols-2 divide-y divide-[#E5DFDC] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-                        <div className="px-6 py-4">
-                            <div className="text-[11px] font-bold tracking-wider text-[#8B7A76] uppercase">
-                                Total Models
-                            </div>
-                            <div className="mt-1 text-2xl font-extrabold text-[#371712]">
-                                {stats.total}
-                            </div>
-                        </div>
-                        <div className="px-6 py-4">
-                            <div className="text-[11px] font-bold tracking-wider text-[#8B7A76] uppercase">
-                                Active on Store
-                            </div>
-                            <div className="mt-1 text-2xl font-extrabold text-[#15803D]">
-                                {stats.active}
-                            </div>
-                        </div>
-                        <div className="px-6 py-4">
-                            <div className="text-[11px] font-bold tracking-wider text-[#8B7A76] uppercase">
-                                Inactive / Hidden
-                            </div>
-                            <div className="mt-1 text-2xl font-extrabold text-[#8B7A76]">
-                                {stats.inactive}
-                            </div>
-                        </div>
-                        <div className="px-6 py-4">
-                            <div className="text-[11px] font-bold tracking-wider text-[#8B7A76] uppercase">
-                                Low Stock (&le;5)
-                            </div>
-                            <div className="mt-1 text-2xl font-extrabold text-[#FF7300]">
-                                {stats.low_stock}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Status Filter Tabs */}
-                <div className="border-t border-[#E5DFDC] bg-[#F8F8F8]">
-                    <div className="mx-auto flex max-w-7xl items-center px-4 sm:px-6 lg:px-8">
-                        {[
-                            { value: 'all', label: `All (${stats.total})` },
-                            {
-                                value: 'active',
-                                label: `Active (${stats.active})`,
-                            },
-                            {
-                                value: 'inactive',
-                                label: `Inactive (${stats.inactive})`,
-                            },
-                        ].map((tab) => (
-                            <button
-                                key={tab.value}
-                                type="button"
-                                onClick={() =>
-                                    applyFilter({ status: tab.value })
-                                }
-                                className={`border-b-2 px-4 py-3 text-xs font-bold uppercase ${
-                                    (filters.status || 'all') === tab.value
-                                        ? 'border-[#FF7300] bg-white text-[#FF7300]'
-                                        : 'border-transparent text-[#5A3D38] hover:text-[#371712]'
-                                }`}
-                            >
-                                {tab.label}
-                            </button>
-                        ))}
-                    </div>
+                {/* Status Filter Pills */}
+                <div className="mt-7 flex items-center gap-2">
+                    {[
+                        {
+                            value: 'all',
+                            label: `${t.admin.all} (${stats.total})`,
+                        },
+                        {
+                            value: 'active',
+                            label: `${t.admin.active} (${stats.active})`,
+                        },
+                        {
+                            value: 'inactive',
+                            label: `${t.admin.inactive} (${stats.inactive})`,
+                        },
+                    ].map((tab) => (
+                        <button
+                            key={tab.value}
+                            type="button"
+                            onClick={() => applyFilter({ status: tab.value })}
+                            className={`rounded-full px-4 py-2 text-xs font-bold uppercase transition-all ${
+                                (filters.status || 'all') === tab.value
+                                    ? 'bg-[#FF7300] text-white shadow-[0_8px_20px_-6px_rgba(255,115,0,0.45)]'
+                                    : 'bg-[#F6F4F2] text-[#5A3D38] hover:text-[#371712]'
+                            }`}
+                        >
+                            {tab.label}
+                        </button>
+                    ))}
                 </div>
             </section>
 
-            {/* Flat Products Table */}
-            <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-                <div className="overflow-x-auto border border-[#E5DFDC] bg-white">
-                    <table className="w-full border-collapse text-left text-sm">
+            {/* Soft Shadow Products Table */}
+            <section className="mx-auto max-w-[1440px] px-6 py-6 sm:px-8 lg:px-10">
+                <div className="fentec-panel overflow-x-auto rounded-3xl p-4 sm:p-6">
+                    <table className="w-full border-collapse text-start text-sm">
                         <thead>
-                            <tr className="border-b border-[#E5DFDC] bg-[#F8F8F8] text-[11px] font-bold tracking-wider text-[#5A3D38] uppercase">
-                                <th className="px-5 py-3.5">Vehicle</th>
-                                <th className="px-5 py-3.5">Category</th>
-                                <th className="px-5 py-3.5">Price</th>
-                                <th className="px-5 py-3.5">Stock</th>
-                                <th className="px-5 py-3.5">Visibility</th>
-                                <th className="px-5 py-3.5 text-right">
-                                    Actions
+                            <tr className="text-[11px] font-bold tracking-wider text-[#8B7A76] uppercase">
+                                <th className="px-4 py-3 text-start">
+                                    {t.admin.colVehicle}
+                                </th>
+                                <th className="px-4 py-3 text-start">
+                                    {t.admin.colCategory}
+                                </th>
+                                <th className="px-4 py-3 text-start">
+                                    {t.admin.colPrice}
+                                </th>
+                                <th className="px-4 py-3 text-start">
+                                    {t.admin.colStock}
+                                </th>
+                                <th className="px-4 py-3 text-start">
+                                    {t.admin.colVisibility}
+                                </th>
+                                <th className="px-4 py-3 text-end">
+                                    {t.admin.colActions}
                                 </th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#E5DFDC]">
+                        <tbody>
                             {products.length === 0 ? (
                                 <tr>
                                     <td
                                         colSpan={6}
-                                        className="px-5 py-12 text-center text-sm text-[#8B7A76]"
+                                        className="px-4 py-14 text-center text-sm text-[#8B7A76]"
                                     >
-                                        No products found.
+                                        {t.admin.noProductsFound}
                                     </td>
                                 </tr>
                             ) : (
                                 products.map((product) => (
                                     <tr
                                         key={product.id}
-                                        className="transition-colors hover:bg-[#FFFDFB]"
+                                        className="transition-colors hover:bg-[#F8F6F5]/80"
                                     >
-                                        <td className="px-5 py-4">
+                                        <td className="px-4 py-4">
                                             <div className="flex items-center gap-3.5">
-                                                <div className="flex h-12 w-16 shrink-0 items-center justify-center border border-[#E5DFDC] bg-white p-1">
+                                                <div className="flex h-12 w-18 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 shadow-[0_6px_16px_-10px_rgba(55,23,18,0.16)]">
                                                     <img
                                                         src={product.image}
                                                         alt={product.name}
@@ -266,13 +267,16 @@ export default function AdminProductsIndex({
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-5 py-4 text-xs font-semibold text-[#5A3D38]">
-                                            {product.category_label}
+                                        <td className="px-4 py-4 text-xs font-semibold text-[#5A3D38]">
+                                            {categoryLabel(
+                                                product.category,
+                                                product.category_label,
+                                            )}
                                         </td>
-                                        <td className="px-5 py-4 font-extrabold text-[#371712]">
-                                            {formatPrice(product.price)}
+                                        <td className="px-4 py-4 font-extrabold text-[#371712]">
+                                            {price(product.price)}
                                         </td>
-                                        <td className="px-5 py-4">
+                                        <td className="px-4 py-4">
                                             <span
                                                 className={`text-xs font-bold ${
                                                     product.stock <= 5
@@ -280,10 +284,10 @@ export default function AdminProductsIndex({
                                                         : 'text-[#371712]'
                                                 }`}
                                             >
-                                                {product.stock} units
+                                                {product.stock} {t.admin.units}
                                             </span>
                                         </td>
-                                        <td className="px-5 py-4">
+                                        <td className="px-4 py-4">
                                             <button
                                                 type="button"
                                                 onClick={() =>
@@ -291,27 +295,26 @@ export default function AdminProductsIndex({
                                                         product.id,
                                                     )
                                                 }
-                                                className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-bold uppercase transition-colors ${
+                                                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold uppercase transition-colors ${
                                                     product.is_active
-                                                        ? 'border-[#15803D] bg-[#F0FDF4] text-[#15803D] hover:bg-[#DCFCE7]'
-                                                        : 'border-[#E5DFDC] bg-[#F8F8F8] text-[#8B7A76] hover:border-[#371712] hover:text-[#371712]'
+                                                        ? 'bg-[#EEFBF2] text-[#15803D] hover:bg-[#15803D] hover:text-white'
+                                                        : 'bg-[#F6F4F2] text-[#8B7A76] hover:bg-[#371712] hover:text-white'
                                                 }`}
                                             >
                                                 <Power className="h-3 w-3" />
                                                 {product.is_active
-                                                    ? 'Active'
-                                                    : 'Inactive'}
+                                                    ? t.admin.active
+                                                    : t.admin.inactive}
                                             </button>
                                         </td>
-                                        <td className="px-5 py-4">
+                                        <td className="px-4 py-4">
                                             <div className="flex items-center justify-end gap-2">
                                                 {product.is_active && (
                                                     <Link
                                                         href={productShow(
                                                             product.slug,
                                                         )}
-                                                        title="View on storefront"
-                                                        className="border border-[#E5DFDC] bg-white p-1.5 text-[#5A3D38] hover:border-[#FF7300] hover:text-[#FF7300]"
+                                                        className="rounded-full bg-[#F6F4F2] p-2 text-[#5A3D38] transition-colors hover:bg-[#FFF3E8] hover:text-[#FF7300]"
                                                     >
                                                         <ExternalLink className="h-3.5 w-3.5" />
                                                     </Link>
@@ -320,8 +323,7 @@ export default function AdminProductsIndex({
                                                     href={adminProductEdit(
                                                         product.id,
                                                     )}
-                                                    title="Edit product"
-                                                    className="border border-[#E5DFDC] bg-white p-1.5 text-[#371712] hover:border-[#FF7300] hover:text-[#FF7300]"
+                                                    className="rounded-full bg-[#F6F4F2] p-2 text-[#371712] transition-colors hover:bg-[#FFF3E8] hover:text-[#FF7300]"
                                                 >
                                                     <Pencil className="h-3.5 w-3.5" />
                                                 </Link>
@@ -330,8 +332,7 @@ export default function AdminProductsIndex({
                                                     onClick={() =>
                                                         handleDelete(product)
                                                     }
-                                                    title="Delete product"
-                                                    className="border border-[#E5DFDC] bg-white p-1.5 text-[#8B7A76] hover:border-[#C9302C] hover:text-[#C9302C]"
+                                                    className="rounded-full bg-[#F6F4F2] p-2 text-[#8B7A76] transition-colors hover:bg-[#FEF2F2] hover:text-[#C9302C]"
                                                 >
                                                     <Trash2 className="h-3.5 w-3.5" />
                                                 </button>
